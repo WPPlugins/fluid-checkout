@@ -1,0 +1,646 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Fluid Checkout for WooCommerce\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-06-21 10:23+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: \n"
+"Language: \n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.4.6; wp-5.5.3"
+
+#: fluid-checkout.php:349
+#, php-format
+msgid ""
+"<strong>%1$s requires %2$s to be installed and active. You can <a "
+"href=\"%3$s\">download %2$s here</a></strong>."
+msgstr ""
+
+#. %s: Form field label
+#: inc/checkout-coupon-codes.php:106 inc/checkout-hide-optional-fields.php:84
+#, php-format
+msgid "Add %s"
+msgstr ""
+
+#: templates/fc/checkout/form-gift-options.php:52
+msgid "Add a gift message"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:208
+msgid "Add a phone field to the shipping address form"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:366
+msgid "Add widget areas to the checkout page"
+msgstr ""
+
+#: inc/checkout-steps.php:1375
+msgid "Additional notes"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:67
+#: inc/admin/admin-settings-checkout.php:190
+msgid "Address Fields"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:68
+msgid "Advanced"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:336
+msgid ""
+"Allow customers to add a gift message and other gift related options to the "
+"order."
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login.php:23
+msgid "Already have an account?"
+msgstr ""
+
+#: inc/checkout-steps.php:1176
+msgid "An account will be created with the information provided."
+msgstr ""
+
+#: inc/checkout-fields.php:83
+msgid "Apartment, unit, building, floor, etc."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:135
+msgid "Applies only to multi-step layouts."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:197
+msgid "Billing Address"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:198
+msgid "Billing address same as the shipping address checked by default"
+msgstr ""
+
+#: inc/checkout-steps.php:1769
+msgid "Billing to"
+msgstr ""
+
+#: inc/checkout-gift-options.php:175
+#, php-format
+msgid "Brief message with up to %d characters, printed on the packing slip."
+msgstr ""
+
+#: inc/checkout-gift-options.php:175
+msgid "Brief message, printed on the packing slip."
+msgstr ""
+
+#: inc/checkout-coupon-codes.php:90
+msgctxt "Button label for applying coupon codes"
+msgid "Apply"
+msgstr ""
+
+#: inc/checkout-widget-areas.php:38
+msgid "Checkout Header - Desktop"
+msgstr ""
+
+#: inc/checkout-widget-areas.php:48
+msgid "Checkout Header - Mobile"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:239
+msgid "Checkout Layout"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:66
+msgid "Checkout Options"
+msgstr ""
+
+#: inc/checkout-widget-areas.php:60
+msgid "Checkout Sidebar"
+msgstr ""
+
+#: inc/checkout-steps.php:678
+msgctxt "Checkout step title"
+msgid "Billing"
+msgstr ""
+
+#: inc/checkout-steps.php:655
+msgctxt "Checkout step title"
+msgid "Contact"
+msgstr ""
+
+#: inc/checkout-steps.php:688
+msgctxt "Checkout step title"
+msgid "Payment"
+msgstr ""
+
+#: inc/checkout-steps.php:666
+msgctxt "Checkout step title"
+msgid "Shipping"
+msgstr ""
+
+#: inc/checkout-steps.php:910
+msgctxt "Checkout substep change link label"
+msgid "Change"
+msgstr ""
+
+#: inc/checkout-steps.php:911
+msgctxt "Checkout substep save link label"
+msgid "Save changes"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:365
+msgid "Checkout Widget Areas"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:260
+msgid ""
+"Choose a background color for the checkout page header. Only applies when "
+"using the plugin's checkout header."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:251
+msgid ""
+"Choose an image to be displayed on the checkout page header. Only applies "
+"when using the plugin's checkout header."
+msgstr ""
+
+#: templates/fc/checkout/review-order-section.php:55
+msgid "Close and continue with checkout"
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login-modal.php:25
+msgctxt "Close button aria-label"
+msgid "Close"
+msgstr ""
+
+#: templates/fc/checkout/review-order-section.php:55
+msgid "Continue"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:145
+msgid ""
+"Controls whether to use the Fluid Checkout page header and footer or keep "
+"the currently active theme's."
+msgstr ""
+
+#: inc/checkout-coupon-codes.php:70 inc/checkout-coupon-codes.php:88
+msgid "Coupon code"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:313
+msgid "Coupon Codes"
+msgstr ""
+
+#: templates/fc/checkout/form-account-creation.php:29
+msgid "Create an account"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:169
+msgid "Debug options"
+msgstr ""
+
+#. %s: html for the email address typo correction suggestion link
+#: inc/checkout-validation.php:62
+#, php-format
+msgid "Did you mean %s?"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:292
+msgid ""
+"Display an additional \"Place order\" and terms checkbox below the order "
+"summary in the sidebar."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:335
+msgid "Display gift message and other gift options at the checkout page"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:324
+msgid "Display the coupon codes section title"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:354
+msgid "Display the gift message as part of the order details table"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:345
+msgid "Display the gift message fields always expanded"
+msgstr ""
+
+#: inc/checkout-widget-areas.php:50
+msgid ""
+"Display widgets below the checkout header for mobile devices. Only displayed "
+"if using the plugin's checkout header."
+msgstr ""
+
+#: inc/checkout-widget-areas.php:74
+msgid "Display widgets inside the order summary at the checkout page."
+msgstr ""
+
+#: inc/checkout-widget-areas.php:40
+msgid ""
+"Display widgets on the checkout header for large screens. Only displayed if "
+"using the plugin's checkout header."
+msgstr ""
+
+#: inc/checkout-widget-areas.php:62
+msgid "Display widgets on the checkout sidebar after the order summary."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:280
+msgid "Do not hide \"Address line 2\" fields behind a link button"
+msgstr ""
+
+#: templates/fc/checkout/review-order-section.php:39
+#: templates/fc/checkout/review-order-section.php:54
+msgid "Edit Cart"
+msgstr ""
+
+#: inc/checkout-gift-options.php:334
+msgctxt "Edit gift options link on admin order details screen"
+msgid "Edit"
+msgstr ""
+
+#: inc/checkout-coupon-codes.php:89
+msgid "Enter your code here"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:306
+msgid "Features"
+msgstr ""
+
+#: inc/checkout-gift-options.php:160
+msgctxt "Field label for person sending the gift"
+msgid "From"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:27
+msgid "Fluid Checkout"
+msgstr ""
+
+#. Name of the plugin
+msgid "Fluid Checkout for WooCommerce"
+msgstr ""
+
+#. Author of the plugin
+msgid "Fluidweb.co"
+msgstr ""
+
+#: inc/checkout-gift-options.php:173
+msgid "Gift message"
+msgstr ""
+
+#: inc/checkout-gift-options.php:436
+#: templates/fc/order/order-details-gift-options-email-plain-text.php:28
+msgid "Gift message from:"
+msgstr ""
+
+#: inc/checkout-gift-options.php:428
+#: templates/fc/order/order-details-gift-options-email-plain-text.php:23
+msgid "Gift message:"
+msgstr ""
+
+#: inc/checkout-gift-options.php:82 inc/admin/admin-settings-checkout.php:334
+msgid "Gift options"
+msgstr ""
+
+#: templates/fc/order/order-details-gift-options.php:23
+msgctxt "Gift options section title in the order details"
+msgid "Gift message"
+msgstr ""
+
+#: templates/fc/order/order-details-gift-options-email-plain-text.php:20
+msgctxt "Gift options section title in the order details"
+msgid "Gift message:"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:143
+msgid "Header and Footer"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:259
+msgid "Header background color"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:270
+msgid "Hide optional fields behind a link button"
+msgstr ""
+
+#: inc/checkout-fields.php:82
+msgid "House number and street name."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:261
+msgid "HTML color value. ie: #f3f3f3"
+msgstr ""
+
+#. URI of the plugin
+msgid "https://fluidcheckout.com/"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://fluidweb.co/"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:490
+msgctxt "Image uploader."
+msgid "No image selected."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:271
+msgid ""
+"It is recommended to keep this options checked to reduce the number of open "
+"input fields, <a href=\"https://baymard.com/blog/checkout-flow-average-form-"
+"fields#1-address-line-2--company-name-can-safely-be-collapsed-behind-a-"
+"link\" target=\"_blank\">read the research</a>."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:199
+msgid ""
+"It is recommended to leave this option checked. The billing address at "
+"checkout will start with the option \"Billing same as shipping\" checked by "
+"default. This will reduce significantly the number of open input fields at "
+"the checkout, <a href=\"https://baymard.com/blog/checkout-flow-average-form-"
+"fields#3-default-billing--shipping-and-hide-the-fields-entirely\" "
+"target=\"_blank\">read the research</a>."
+msgstr ""
+
+#: templates/fc/order/order-details-gift-options.php:35
+msgctxt "Label on the order details for person sending the gift"
+msgid "From:"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:117
+#: inc/admin/admin-settings-checkout.php:232
+msgid "Layout"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:170
+msgid "Load unminified assets"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:171
+msgid ""
+"Loading unminified assets affect the the website performance. Only use this "
+"option while troubleshooting."
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login.php:23
+msgctxt "Log in link label at checkout contact step"
+msgid "Log in"
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login.php:27
+msgctxt "Log in separator label at for when guest checkout is disabled"
+msgid "Or continue as a guest"
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login.php:29
+msgctxt "Log in separator label at for when guest checkout is disabled"
+msgid "Or continue checkout below"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:250
+msgid "Logo image"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:134
+msgid "Make the checkout progress bar stay visible while scrolling"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:125
+msgid "Make the order summary stay visible while scrolling"
+msgstr ""
+
+#: inc/checkout-steps.php:205
+msgid "Multi-step"
+msgstr ""
+
+#: inc/checkout-steps.php:1131
+msgid "My contact"
+msgstr ""
+
+#: inc/checkout-gift-options.php:162
+msgid "Name of who is sending the gift, printed on the packing slip."
+msgstr ""
+
+#: inc/checkout-steps.php:615
+msgid "Next step"
+msgstr ""
+
+#. %s shipping destination.
+#: templates/fc/checkout/review-order-shipping.php:31
+msgctxt "No shipping method chosen label for the order summary"
+msgid "--"
+msgstr ""
+
+#: inc/checkout-gift-options.php:116
+msgctxt "Notice for no gift options provided"
+msgid "None."
+msgstr ""
+
+#: inc/checkout-steps.php:1513
+msgctxt "Notice for no order notes provided"
+msgid "None."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:315
+msgid ""
+"Only applicable if use of coupon codes are enabled in the WooCommerce "
+"settings."
+msgstr ""
+
+#: inc/checkout-shipping-phone-field.php:65
+msgid "Only used for shipping-related questions."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:269
+msgid "Optional fields"
+msgstr ""
+
+#: inc/checkout-fields.php:44
+msgid "Order and tracking number will be sent to this email address."
+msgstr ""
+
+#: inc/checkout-fields.php:44
+msgid "Order number and receipt will be sent to this email address."
+msgstr ""
+
+#: inc/checkout-widget-areas.php:72 inc/checkout-steps.php:2320
+#: inc/admin/admin-settings-checkout.php:124
+#: inc/admin/admin-settings-checkout.php:291
+msgid "Order summary"
+msgstr ""
+
+#: inc/checkout-steps.php:2217
+msgid "Payment method"
+msgstr ""
+
+#: inc/checkout-steps.php:659 inc/checkout-steps.php:671
+msgid "Proceed to Billing"
+msgstr ""
+
+#: inc/checkout-steps.php:682
+msgid "Proceed to Payment"
+msgstr ""
+
+#: inc/checkout-steps.php:659
+msgid "Proceed to Shipping"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:133
+msgid "Progress bar"
+msgstr ""
+
+#. Description of the plugin
+msgid ""
+"Provides a Fluid Checkout experience for any WooCommerce store. Ask for "
+"shipping information before billing in a truly linear multi-step or one-step "
+"checkout, add options for gift message and packaging and display a coupon "
+"code field at the checkout page that does not distract your customers. "
+"Similar to the Shopify checkout, and even better."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:293
+msgid ""
+"Recommended if most of the orders have only a few different products in the "
+"cart, and product variations do not take too much space on the order summary."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:281
+msgid ""
+"Recommended only whe most customers actually need the \"Address line 2\" "
+"field, or when getting the right shipping address is crucial (ie. if "
+"delivering food and other perishable products)."
+msgstr ""
+
+#: inc/checkout-coupon-codes.php:139
+msgid "Remove"
+msgstr ""
+
+#: inc/checkout-steps.php:1865 inc/checkout-steps.php:1950
+msgid "Same as shipping address"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:502
+#: inc/admin/admin-settings-checkout.php:503
+#: inc/admin/admin-settings-checkout.php:506
+msgid "Select an image"
+msgstr ""
+
+#: inc/checkout-steps.php:1352
+msgid "Shipping method"
+msgstr ""
+
+#: inc/checkout-shipping-phone-field.php:64
+#: inc/admin/admin-settings-checkout.php:207
+msgid "Shipping phone"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:211
+msgctxt "Shipping phone field visibility"
+msgid "Hidden"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:212
+msgctxt "Shipping phone field visibility"
+msgid "Optional"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:213
+msgctxt "Shipping phone field visibility"
+msgid "Required"
+msgstr ""
+
+#: inc/checkout-steps.php:1329
+msgid "Shipping to"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:314
+msgid "Show coupon codes as a substep of the payment step"
+msgstr ""
+
+#: templates/fc/checkout/form-contact-login-modal.php:28
+msgid "Sign in to your account"
+msgstr ""
+
+#: inc/checkout-steps.php:206
+msgid "Single step"
+msgstr ""
+
+#: templates/fc/header-checkout.php:34
+msgid "Skip to content"
+msgstr ""
+
+#. %1$s is replaced with html for "current checkout step number", %2$s is replaced with html for "total number of checkout steps".
+#: inc/checkout-steps.php:755
+#, php-format
+msgid "Step %1$s of %2$s"
+msgstr ""
+
+#: inc/admin/admin-settings-wc-shipping.php:52
+msgid ""
+"The shipping destination is always set to \"Default to customer shipping "
+"address\" when Fluid Checkout is activated. Customers can still provide "
+"different shipping and billing addresses during checkout, an option for "
+"setting the default billing address to be the same as the shipping address "
+"is available at WooCommerce > Settings > Fluid Checkout > Address Fields."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:367
+msgid "These widget areas are used to add trust symbols on the checkout page."
+msgstr ""
+
+#: inc/checkout-validation.php:67
+msgid "This does not match the related field value."
+msgstr ""
+
+#: inc/checkout-validation.php:65
+msgid "This is a required field."
+msgstr ""
+
+#: inc/checkout-validation.php:66
+msgid "This is not a valid email address."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:355
+msgid ""
+"This option affects the order confirmation page (thank you page), order "
+"details at account pages, emails and packing slips."
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:162
+msgid "Troubleshooting"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:149
+msgid "Use Fluid Checkout header and footer"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:150
+msgid "Use theme's page header and footer for the checkout page"
+msgstr ""
+
+#: inc/admin/admin-settings-checkout.php:144
+msgid ""
+"We recommend using the Fluid Checkout header and footer to avoid "
+"distractions at the checkout page. <a href=\"https://baymard.com/blog/cart-"
+"abandonment\" target=\"_blank\">Read the research about cart abandonment</a>."
+msgstr ""
+
+#: inc/checkout-gift-options.php:174
+msgid "Write a gift message..."
+msgstr ""
+
+#: inc/checkout-gift-options.php:161
+msgid "Your name"
+msgstr ""
+
+#: templates/checkout/payment.php:46
+#, php-format
+msgid ""
+"Your order has a total amount due of %s. No&nbsp;further payment is needed."
+msgstr ""
