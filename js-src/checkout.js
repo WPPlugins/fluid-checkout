@@ -257,7 +257,8 @@ jQuery( function( $ ) {
 		queue_update_checkout: function( e ) {
 			var code = e.keyCode || e.which || 0;
 
-			if ( code === 9 ) {
+			// CHANGE: Also skip `update_checkout` when pressing other controls keys such as "Shift", "Control", "Command", "Alt" and "Arrows"
+			if ( code === 9 || code === 16 || code === 17 || code === 18 || code === 91 || code === 92 || code === 37 || code === 38 || code === 39 || code === 40 ) {
 				return true;
 			}
 
@@ -431,8 +432,8 @@ jQuery( function( $ ) {
 				data.shipping_method = shipping_methods;
 			}
 
-			// CHANGE: Also block the billing address fields and shipping methods
-			$( '.woocommerce-checkout-payment, .woocommerce-checkout-review-order-table, .woocommerce-billing-fields, .fc-shipping-method__packages' ).block({
+			// CHANGE: Also block the shipping methods section when updating
+			$( '.woocommerce-checkout-payment, .woocommerce-checkout-review-order-table .fc-shipping-method__packages' ).block({
 				message: null,
 				overlayCSS: {
 					background: '#fff',
@@ -474,6 +475,7 @@ jQuery( function( $ ) {
 
 					// CHANGE: Get current element with focus, will reset after updating the fragments
 					var currentFocusedElement = document.activeElement;
+					var currentValue = document.activeElement.value;
 					
 					// Always update the fragments
 					if ( data && data.fragments ) {
@@ -510,6 +512,22 @@ jQuery( function( $ ) {
 						// Try setting focus if element is found
 						if ( elementToFocus ) {
 							elementToFocus.focus();
+
+							// Try to set current value to the focused element
+							if ( currentValue !== elementToFocus.value ) {
+								elementToFocus.value = currentValue;
+							}
+							
+							// Set keyboard track position back to that previously to update
+							setTimeout( function(){
+								if ( currentFocusedElement.selectionStart && currentFocusedElement.selectionEnd ) {
+									elementToFocus.selectionStart = currentFocusedElement.selectionStart;
+									elementToFocus.selectionEnd = currentFocusedElement.selectionEnd;
+								}
+								else if( elementToFocus.selectionStart && elementToFocus.selectionEnd ) {
+									elementToFocus.selectionStart = elementToFocus.selectionEnd = Number.MAX_SAFE_INTEGER || 10000;
+								}
+							}, 0 );
 						}
 					} );
 					// END - CHANGE: Re-set focus to the element with focus previously to updating fragments

@@ -4,7 +4,7 @@ Tags: woocommerce, e-commerce, checkout, conversion, multi-step, one-page
 Requires PHP: 7.2
 Requires at least: 5.0
 Tested up to: 5.8
-Stable tag: 1.2.8
+Stable tag: 1.2.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,19 +121,27 @@ To customize styles, when making small adjustments just add your custom CSS thro
 If you need more control, you can remove the plugin styles and add your own complete custom CSS files. If you are familiar with SASS and other code building tools, the original SASS files are included in the plugin and can be modified and rebuilt, most styles make use of SASS variables that can make the process a lot easier.
 
 
-= Translation ready =
+== Translations ==
 
-All labels and other texts added or changed by the plugin are translatable using the built in WordPress capabilities.
+All labels and other texts added or changed by the plugin are translatable using the built in WordPress functions.
 
 Currently the plugin is translated into the languages below, and more are comming soon:
 
-* English
+* English (Default)
 * Portuguese - Brazil
+
+** Comming soon **
+
+* Spanish - Argentina (soon)
 * Dutch (soon)
 * German (soon)
 * German - Formal (soon)
 * Italian (soon)
 
+** Note: **
+Fluid Checkout is fully localized/translatable. This is very important for all users worldwide.
+Please contribute your language to the plugin to make it even more useful.
+For translating we recommend the plugin ["Loco Translate - By Tim Whitlock"](https://wordpress.org/plugins/loco-translate/).
 
 == Installation ==
 
@@ -196,6 +204,17 @@ We are working on building the PRO version of Fluid Checkout. You can visit [htt
 
 == Changelog ==
 
+= 1.2.9 - 2021-08-18 =
+* Bump tested up to WooCommerce 5.6
+* Added: New action hooks `fc_before_substep_<substep_id>` and `fc_after_substep_<substep_id>`.
+* Improved: Add compatibility with plugin "Sg Checkout Location Picker for WooCommerce" by Sevengits.
+* Improved: Add compatibility with plugin "SG Map to Address" by Sevengits.
+* Improved: Add compatibility with plugin options for delivery or pickup date and time for "Delivery & Pickup Date Time for WooCommerce (Free)" by CodeRockz.
+* Fixed: Billing fields not being copied properly when using the Astra theme.
+* Fixed: Only display payment request buttons at checkout if enabled in the settings for the plugin "WooCommerce Stripe Gateway" by WooCommerce.
+* Fixed: Focus position changing inside text fields when updating the checkout sections.
+* Fixed: Compatibility with Loco Translate for custom location for translation files, should possibly fix it for other translation plugins.
+
 = 1.2.8 - 2021-08-12 =
 * Added: Support for express payment buttons for the plugin "WooCommerce Stripe Gateway" by WooCommerce.
 * Added: Support for themes "Shoptimizer" and "Woodmart".
@@ -211,7 +230,7 @@ We are working on building the PRO version of Fluid Checkout. You can visit [htt
 * Fixed: Prevent "Fatal errors" on WooCommerce settings page when the type of the `$settings` parameter is not an `Array`.
 
 = 1.2.5 - 2021-08-02 =
-* Bump tested up to WP 5.8 and WooCommerce 5.5
+* Bump tested up to WordPress 5.8 and WooCommerce 5.5
 * Added: New filter hook `fc_place_order_button_classes` to allow developers to change the place order button classes.
 * Added: Handy "Settings" link on the plugins list.
 * Added: New feature to automatically hide shipping address fields when "Local Pickup" is selected.
@@ -230,7 +249,7 @@ We are working on building the PRO version of Fluid Checkout. You can visit [htt
 * Fixed: Payment methods styles forcing display of payment method options not available for the some devices.
 
 = 1.2.3 - 2021-07-17 =
-* Improved: Add compatibility with plugin "Delivery & Pickup Date Time for WooCommerce" by CodeRockz.
+* Improved: Add compatibility with plugin "Delivery & Pickup Date Time for WooCommerce (Free)" by CodeRockz.
 * Fixed: Conflict with plugin "Merge + Minify + Refresh" by Launch Interactive preventing checkout features to work.
 * Fixed: Add back the hooks `woocommerce_checkout_billing` and `woocommerce_checkout_shipping` for better compatibility. Changed template files `form-billing.php` and `form-shipping.php`.
 * Fixed: Added missing clearings to some checkout sections which were allowing overlapping fields.
@@ -246,15 +265,3 @@ We are working on building the PRO version of Fluid Checkout. You can visit [htt
 
 = 1.2.0 - 2021-06-25 =
 * First public release.
-
-
-== Upgrade Notice ==
-
-= 1.2.8 =
-Better accessibility support, and express checkout.
-
-= 1.2.5 =
-New feature to automatically hide shipping address fields when "Local Pickup" is selected.
-
-= 1.2.4 =
-Small layout bug fixes and compatibility with "Stripe for WooCommerce" and "Mercado Pago Payments for WooCommerce".
