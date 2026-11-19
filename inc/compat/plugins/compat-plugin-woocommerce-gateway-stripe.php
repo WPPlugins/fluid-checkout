@@ -19,78 +19,133 @@ class FluidCheckout_WooCommerceGatewayStripe extends FluidCheckout {
 	 * Initialize hooks.
 	 */
 	public function hooks() {
-		// Late hooks
-		add_action( 'init', array( $this, 'late_hooks' ), 100 );
+		// Settings
+		add_filter( 'fc_integrations_settings_add', array( $this, 'add_settings' ), 10, 2 );
 
 		// Styles
-		add_filter( 'wc_stripe_elements_styling', array( $this, 'change_stripe_fields_styles' ), 10 );
+		// Applies only to NEW Stripe Checkout experience, based on the hook used.
+		add_filter( 'wc_stripe_upe_params', array( $this, 'change_stripe_appearance_parameters' ), 10 );
+
+		// Styles
+		// Applies only to LEGACY Stripe Checkout experience, based on the hook used.
+		add_filter( 'wc_stripe_elements_styling', array( $this, 'change_stripe_fields_styles_legacy' ), 10 );
+
+		// Persisted data
+		add_filter( 'fc_skip_checkout_field_value_from_session_or_posted_data', array( $this, 'maybe_skip_checkout_field_value_persisted_data' ), 10, 3 );
 	}
 
+
+
 	/**
-	 * Add or remove late hooks.
+	 * Add new settings to the Fluid Checkout admin settings sections.
+	 *
+	 * @param   array   $settings         Array with all settings for the current section.
+	 * @param   string  $current_section  Current section name.
 	 */
-	public function late_hooks() {
-		if ( class_exists( 'WC_Stripe_Payment_Request' ) ) {
+	public function add_settings( $settings ) {
+		// Add new settings
+		$settings_new = array(
+			array(
+				'title' => __( 'WooCommerce Stripe Gateway', 'fluid-checkout' ),
+				'type'  => 'title',
+				'id'    => 'fc_integrations_woocommerce_gateway_stripe_gateway_stripe_options',
+			),
 
-			// Get available payment gateways
-			$gateways = WC()->payment_gateways->get_available_payment_gateways();
+			array(
+				'title'           => __( 'Payment form', 'fluid-checkout' ),
+				'desc'            => __( 'Apply styles to the Stripe payment form fields', 'fluid-checkout' ),
+				'desc_tip'        => __( 'When enabled, Fluid Checkout will apply styles optimized for compatibility with the plugin. You may want to disable this if you are using custom styles for the Stripe payment form fields.', 'fluid-checkout' ),
+				'id'              => 'fc_integration_woocommerce_gateway_stripe_apply_styles',
+				'type'            => 'checkbox',
+				'default'         => FluidCheckout_Settings::instance()->get_option_default( 'fc_integration_woocommerce_gateway_stripe_apply_styles' ),
+				'autoload'        => false,
+			),
 
-			// Get plugin version
-			$stripe_plugin_version = $this->get_plugin_version();
+			array(
+				'type' => 'sectionend',
+				'id'    => 'fc_integrations_woocommerce_gateway_stripe_gateway_stripe_options',
+			),
+		);
 
-			// Maybe add actions
-			if (
-				'yes' === apply_filters( 'fc_woocommerce_gateway_stripe_show_buttons', 'yes' )
-				&& is_array( WC_Stripe_Payment_Request::instance()->stripe_settings )
-				&& array_key_exists( 'payment_request', WC_Stripe_Payment_Request::instance()->stripe_settings )
-				&& 'yes' === WC_Stripe_Payment_Request::instance()->stripe_settings[ 'payment_request' ]
-				&& isset( $gateways[ 'stripe' ] )
-			) {
-				// Remove actions
-				remove_action( 'woocommerce_checkout_before_customer_details', array( WC_Stripe_Payment_Request::instance(), 'display_payment_request_button_html' ), 1 );
-				remove_action( 'woocommerce_checkout_before_customer_details', array( WC_Stripe_Payment_Request::instance(), 'display_payment_request_button_separator_html' ), 2 );
-				
-				// Versions up to 5.4.*
-				if ( version_compare( $stripe_plugin_version, '5.5.0', '<' ) ) {
-					add_filter( 'wc_stripe_show_payment_request_on_checkout', '__return_true', 10 );
-					add_action( 'fc_checkout_express_checkout', array( WC_Stripe_Payment_Request::instance(), 'display_payment_request_button_html' ), 10 );
-				}
-				// Versions 5.5.0+
-				else if ( version_compare( $stripe_plugin_version, '5.5.0', '>=' ) ) {
-					// Get Stripe button position setting
-					$button_locations = WC_Stripe_Payment_Request::instance()->get_button_locations();
+		$settings = array_merge( $settings, $settings_new );
 
-					// Check if button should be displayed on the checkout page
-					if ( is_array( $button_locations ) && in_array( 'checkout', $button_locations ) ) {
-						add_action( 'fc_checkout_express_checkout', array( WC_Stripe_Payment_Request::instance(), 'display_payment_request_button_html' ), 10 );
-					}
-				}
-			}
-		}
+		return $settings;
 	}
 
 
 
 	/**
-	 * Get the plugin version number.
+	 * Maybe skip persisted data for the Stripe checkout fields.
+	 * Fix the problem with the wrong address data being used when purchasing with Apple Pay or Google Pay from the WooCommerce Stripe Gateway plugin.
+	 *
+	 * @param   boolean  $should_skip  Whether to skip retrieving the field value from persisted data.
+	 * @param   string   $input        Checkout field key (e.g. order_comments).
 	 */
-	public function get_plugin_version() {
-		$stripe_plugin_file = trailingslashit( WP_PLUGIN_DIR ) . 'woocommerce-gateway-stripe/woocommerce-gateway-stripe.php';
-		if ( file_exists( $stripe_plugin_file ) ) {
-			return get_file_data( $stripe_plugin_file , ['Version' => 'Version'], 'plugin')['Version'];
+	public function maybe_skip_checkout_field_value_persisted_data( $should_skip, $input ) {
+		// Bail if not WC AJAX request
+		if ( ! array_key_exists( 'wc-ajax', $_GET ) ) { return $should_skip; }
+
+		// Define AJAX requests that should skip persisted data
+		$target_ajax_requests = array(
+			'wc_stripe_get_shipping_options',
+			'wc_stripe_update_shipping_method',
+			'wc_stripe_create_order',
+		);
+
+		// Get AJAX request type
+		$wc_ajax = sanitize_text_field( wp_unslash( $_GET[ 'wc-ajax' ] ) );
+
+		// Maybe skip persisted data
+		if ( in_array( $wc_ajax, $target_ajax_requests ) ) {
+			$should_skip = true;
 		}
 
-		return null;
+		return $should_skip;
 	}
 
 
 
 	/**
-	 * Change styles for the Stripe credit card fields.
+	 * Change styles for the Stripe checkout fields for the New Stripe Checkout experience.
+	 *
+	 * @param   array  $stripe_params   The Stripe Javascript parameters.
+	 * 
+	 * @see  https://docs.stripe.com/elements/appearance-api
+	 */
+	public function change_stripe_appearance_parameters( $stripe_params ) {
+		// Bail if styles should not be applied
+		if ( 'yes' !== FluidCheckout_Settings::instance()->get_option( 'fc_integration_woocommerce_gateway_stripe_apply_styles' ) ) { return $stripe_params; }
+
+		// Define default theme for the Stripe Checkout
+		$stripe_theme = 'stripe';
+
+		// Maybe set "dark mode" theme for the Stripe Checkout
+		// when Fluid Checkout is set to "dark mode".
+		if ( class_exists( 'FluidCheckout_DesignTemplates' ) && FluidCheckout_DesignTemplates::instance()->is_dark_mode_enabled() ) {
+			$stripe_theme = 'night';
+		}
+
+		// Define appearance parameters for the Stripe Checkout
+		$appearance_params = (object) [
+			'theme' => $stripe_theme,
+		];
+
+		// Set the appearance parameters
+		$stripe_params[ 'appearance' ] = $appearance_params;
+		$stripe_params[ 'blocksAppearance' ] = $appearance_params;
+
+		return $stripe_params;
+	}
+
+	/**
+	 * Change styles for the Stripe checkout fields for the Legacy Stripe Checkout experience.
 	 *
 	 * @param   array  $styles  The Stripe elements style properties.
 	 */
-	public function change_stripe_fields_styles( $styles ) {
+	public function change_stripe_fields_styles_legacy( $styles ) {
+		// Bail if styles should not be applied
+		if ( 'yes' !== FluidCheckout_Settings::instance()->get_option( 'fc_integration_woocommerce_gateway_stripe_apply_styles' ) ) { return $styles; }
+
 		$styles = array(
 			// Notice: Need to pass the default styles values again for `color`, `iconColor` and `::placeholder` because once
 			// the styles object is changed Stripe will ignore its defaults and use only what is provided.
@@ -105,9 +160,9 @@ class FluidCheckout_WooCommerceGatewayStripe extends FluidCheckout {
 				),
 			),
 		);
+
 		return $styles;
 	}
-
 
 }
 

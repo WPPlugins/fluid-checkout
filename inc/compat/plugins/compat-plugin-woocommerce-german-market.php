@@ -33,6 +33,10 @@ class FluidCheckout_WooCommerceGermanMarket extends FluidCheckout {
 
 		// General
 		add_filter( 'body_class', array( $this, 'add_body_class' ), 10 );
+
+		// Place order position
+		add_filter( 'fc_settings_effective_values', array( $this, 'change_place_order_position_option' ), 10 );
+		add_filter( 'fc_checkout_general_settings', array( $this, 'change_place_order_position_settings_args' ), 20 ); // Priority needs to be higher than that used by the PRO plugin to enable the settings fields (10)
 	}
 
 	/**
@@ -44,13 +48,15 @@ class FluidCheckout_WooCommerceGermanMarket extends FluidCheckout {
 			// General
 			add_filter( 'body_class', array( $this, 'add_body_class_button_placement' ), 10 );
 
-			// Place order button on payment section
+			// Place order
+			remove_action( 'woocommerce_review_order_after_submit', array( 'WGM_Template', 'print_order_button_html' ), 9999 );
 			add_filter( 'woocommerce_order_button_html', array( $this, 'retrieve_order_button_html' ), 9998 );
 			add_filter( 'woocommerce_order_button_html', array( $this, 'restore_order_button_html' ), 10000 );
-			
-			// Checkout widgets
-			if ( class_exists( 'FluidCheckout_CheckoutWidgetAreas' ) ) {
-				add_action( 'woocommerce_checkout_order_review', array( FluidCheckout_CheckoutWidgetAreas::instance(), 'output_widget_area_checkout_place_order_below' ), 10000 );
+
+			// Legal checkboxes
+			if ( 'on' === FluidCheckout_Settings::instance()->get_option( 'gm_order_review_checkboxes_before_order_review' ) ) {
+				remove_action( 'woocommerce_de_checkout_payment', array( 'WGM_Template', 'add_review_order' ), 10 );
+				add_action( 'woocommerce_checkout_before_order_review', array( 'WGM_Template', 'add_review_order' ), 10 );
 			}
 		}
 	}
@@ -64,7 +70,7 @@ class FluidCheckout_WooCommerceGermanMarket extends FluidCheckout {
 	 */
 	public function add_body_class( $classes ) {
 		// Bail if not on checkout page.
-		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() ){ return $classes; }
+		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() || is_checkout_pay_page() ) { return $classes; }
 
 		$classes[] = 'has-fc-compat-german-market';
 		return $classes;
@@ -77,10 +83,35 @@ class FluidCheckout_WooCommerceGermanMarket extends FluidCheckout {
 	 */
 	public function add_body_class_button_placement( $classes ) {
 		// Bail if not on checkout page.
-		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() ){ return $classes; }
+		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() || is_checkout_pay_page() ) { return $classes; }
 
 		$classes[] = 'has-fc-compat-german-market-button-placement';
 		return $classes;
+	}
+
+
+
+	/**
+	 * Force the place order position to `below_order_summary` when using German Market.
+	 *
+	 * @param  array  $values  Effective settings values.
+	 */
+	public function change_place_order_position_option( $values ) {
+		$values = is_array( $values ) ? $values : array();
+		$values[ 'fc_checkout_place_order_position' ] = 'below_order_summary';
+		return $values;
+	}
+
+	/**
+	 * Disable the place order position setting and explain why it is forced when using German Market.
+	 *
+	 * @param   array  $settings  Admin settings args values.
+	 */
+	public function change_place_order_position_settings_args( $settings ) {
+		// Define the settings field description
+		$description = __( 'The place order position is always set to "Below the order summary" when using German Market. That plugin requires the place order button and legal checkboxes to be displayed below the order summary.', 'fluid-checkout' );
+
+		return FluidCheckout_Settings::instance()->disable_settings_field( $settings, 'fc_checkout_place_order_position', $description );
 	}
 
 

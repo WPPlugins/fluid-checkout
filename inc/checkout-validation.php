@@ -16,23 +16,42 @@ class FluidCheckout_Validation extends FluidCheckout {
 
 
 	/**
+	 * Check whether the feature is enabled or not.
+	 */
+	public function is_feature_enabled() {
+		// Bail if feature is not enabled
+		if ( 'yes' !== FluidCheckout_Settings::instance()->get_option( 'fc_enable_checkout_validation' ) ) { return false; }
+
+		return true;
+	}
+
+
+
+	/**
 	 * Initialize hooks.
 	 */
 	public function hooks() {
 		// Bail if not on front end
 		if ( is_admin() ) { return; }
 
+		// Bail if feature is not enabled
+		if( ! $this->is_feature_enabled() ) { return; }
+
 		// Body class
 		add_filter( 'body_class', array( $this, 'add_body_class' ) );
 
 		// Enqueue assets
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 10 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ), 10 );
+		// After FluidCheckout_Enqueue::maybe_enqueue_checkout_scripts (105) restores the `wc-checkout` chain.
+		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ), 110 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_mailcheck_assets' ), 10 );
 
-		// Checkout validation settings
-		add_filter( 'fc_js_settings', array( $this, 'add_checkout_validation_js_settings' ), 10 );
+		// JS settings object
+		add_filter( 'fc_js_settings', array( $this, 'add_js_settings' ), 10 );
 
 		// Mailcheck validation
-		add_filter( 'fc_checkout_field_args' , array( $this, 'change_checkout_email_field_args' ), 10 );
+		add_filter( 'fc_checkout_field_args' , array( $this, 'maybe_enable_mailcheck_on_email_field_args' ), 10 );
 
 		// Add validation status classes to checkout fields
 		add_filter( 'woocommerce_form_field_args', array( $this, 'add_checkout_field_validation_status_classes' ), 100, 3 );
@@ -45,13 +64,45 @@ class FluidCheckout_Validation extends FluidCheckout {
 
 
 	/**
+	 * Undo hooks.
+	 */
+	public function undo_hooks() {
+		// Bail if not on front end
+		if ( is_admin() ) { return; }
+
+		// Body class
+		remove_filter( 'body_class', array( $this, 'add_body_class' ) );
+
+		// Enqueue assets
+		remove_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ), 5 );
+		remove_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ), 10 );
+		remove_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ), 110 );
+		remove_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_mailcheck_assets' ), 10 );
+
+		// JS settings object
+		remove_filter( 'fc_js_settings', array( $this, 'add_js_settings' ), 10 );
+
+		// Mailcheck validation
+		remove_filter( 'fc_checkout_field_args' , array( $this, 'maybe_enable_mailcheck_on_email_field_args' ), 10 );
+
+		// Add validation status classes to checkout fields
+		remove_filter( 'woocommerce_form_field_args', array( $this, 'add_checkout_field_validation_status_classes' ), 100, 3 );
+		remove_filter( 'woocommerce_form_field_args', array( $this, 'add_checkout_field_validation_icon_hide_class' ), 100, 3 );
+
+		// Fix required marker accessibility
+		remove_filter( 'woocommerce_form_field', array( $this, 'change_required_field_attributes' ), 100, 4 );
+	}
+
+
+
+	/**
 	 * Add page body class for feature detection.
 	 *
 	 * @param array  $classes  Current classes.
 	 */
 	public function add_body_class( $classes ) {
 		// Bail if not on checkout page.
-		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() ){ return $classes; }
+		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() || is_checkout_pay_page() ) { return $classes; }
 
 		return array_merge( $classes, array( 'has-fc-checkout-validation' ) );
 	}
@@ -59,47 +110,131 @@ class FluidCheckout_Validation extends FluidCheckout {
 
 
 	/**
+	 * Register assets.
+	 */
+	public function register_assets() {
+		// Styles
+		wp_register_style( 'fc-checkout-validation', FluidCheckout_Enqueue::instance()->get_style_url( 'css/checkout-validation' ), NULL, NULL );
+
+		// Scripts
+		wp_register_script( 'fc-checkout-validation', FluidCheckout_Enqueue::instance()->get_script_url( 'js/checkout-validation' ), array( 'jquery', 'wc-checkout', 'fc-utils' ), NULL, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_add_inline_script( 'fc-checkout-validation', 'window.addEventListener("load",function(){CheckoutValidation.init(fcSettings.checkoutValidation);});' );
+		wp_register_script( 'fc-mailcheck', FluidCheckout_Enqueue::instance()->get_script_url( 'js/lib/mailcheck' ), array( 'jquery' ), NULL, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_script( 'fc-mailcheck-init', FluidCheckout_Enqueue::instance()->get_script_url( 'js/mailcheck-init' ), array( 'jquery', 'fc-utils', 'fc-mailcheck' ), NULL, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_add_inline_script( 'fc-mailcheck-init', 'window.addEventListener("load",function(){MailcheckInit.init(fcSettings.checkoutValidation.mailcheckSuggestions);});' );
+
+		// Brazilian documents validation script
+		wp_register_script( 'fc-checkout-validation-brazilian-documents', FluidCheckout_Enqueue::instance()->get_script_url( 'js/checkout-validation-brazilian-documents' ), array( 'jquery', 'fc-utils', 'fc-checkout-validation' ), NULL, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_add_inline_script( 'fc-checkout-validation-brazilian-documents', 'window.addEventListener("load",function(){CheckoutValidationBrazilianDocuments.init(fcSettings.checkoutValidationBrazilianDocuments);});' );
+	}
+
+	/**
 	 * Enqueue scripts.
 	 */
 	public function enqueue_assets() {
-		// Bail if not at checkout
-		if( ! function_exists( 'is_checkout' ) || ! is_checkout() ){ return; }
-
 		// Styles
-		if ( is_rtl() ) {
-			wp_enqueue_style( 'fc-checkout-validation', self::$directory_url . 'css/checkout-validation-rtl'. self::$asset_version . '.css', NULL, NULL );
-		}
-		else {
-			wp_enqueue_style( 'fc-checkout-validation', self::$directory_url . 'css/checkout-validation'. self::$asset_version . '.css', NULL, NULL );
-		}
+		wp_enqueue_style( 'fc-checkout-validation' );
 
-		// Checkout steps scripts
-		wp_enqueue_script( 'fc-checkout-validation', self::$directory_url . 'js/checkout-validation'. self::$asset_version . '.js', array( 'jquery', 'wc-checkout' ), NULL, true );
-		wp_add_inline_script( 'fc-checkout-validation', 'window.addEventListener("load",function(){CheckoutValidation.init(fcSettings.checkoutValidation);})' );
+		// Scripts
+		wp_enqueue_script( 'fc-checkout-validation' );
+	}
+
+	/**
+	 * Enqueue scripts for Brazilian documents validation.
+	 */
+	public function enqueue_mailcheck_assets() {
+		// Scripts
+		wp_enqueue_script( 'fc-mailcheck' );
+		wp_enqueue_script( 'fc-mailcheck-init' );
+	}
+
+	/**
+	 * Enqueue scripts for Brazilian documents validation.
+	 */
+	public function enqueue_scripts_brazilian_documents_validation() {
+		// Scripts
+		wp_enqueue_script( 'fc-checkout-validation-brazilian-documents' );
+	}
+
+	/**
+	 * Maybe enqueue assets.
+	 */
+	public function maybe_enqueue_assets() {
+		// Bail if not at checkout
+		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() || is_checkout_pay_page() ) { return; }
+
+		$this->enqueue_assets();
+	}
+
+	/**
+	 * Maybe enqueue assets.
+	 */
+	public function maybe_enqueue_mailcheck_assets() {
+		// Bail if not at checkout
+		if( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() || is_checkout_pay_page() ) { return; }
+
+		// Bail if feature is not enabled
+		if ( ! $this->is_email_typo_suggestions_enabled() ) { return; }
+
+		// Enqueue Mailcheck assets
+		$this->enqueue_mailcheck_assets();
 	}
 
 
 
 
 	/**
-	 * Add Checkout Validation settings to the plugin settings JS object.
+	 * Add settings to the plugin settings JS object.
 	 *
 	 * @param   array  $settings  JS settings object of the plugin.
 	 */
-	public function add_checkout_validation_js_settings( $settings ) {
+	public function add_js_settings( $settings ) {
 
+		/**
+		 * Filters the checkout field validation settings passed to the frontend script.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array $settings Settings to output.
+		 */
 		$settings[ 'checkoutValidation' ] = apply_filters( 'fc_checkout_validation_script_settings', array(
 			'formRowSelector'                    => '.form-row, .shipping-method__package',
-			'validateFieldsSelector'             => '.input-text, select, .shipping-method__options',
+			'validateFieldsSelector'             => '.input-text, .input-checkbox, input[type="date"], select, .shipping-method__options',
+			'referenceNodeSelector'              => '.input-text, .input-checkbox, input[type="date"], select, .shipping-method__options',
 			'alwaysValidateFieldsSelector'       => '',
 			'mailcheckSuggestions'               => array(
-				/* translators: %s: html for the email address typo correction suggestion link */
-				'suggestedElementTemplate'       => '<div class="fc-mailcheck-suggestion" data-mailcheck-suggestion>' . sprintf( __( 'Did you mean %s?', 'fluid-checkout' ), '<a class="mailcheck-suggestion" href="#apply-suggestion" role="button" aria-label="'.esc_attr( __( 'Change email address to: {suggestion-value}', 'fluid-checkout' ) ).'" data-mailcheck-apply data-suggestion-value="{suggestion-value}">{suggestion}</a>' ) . '</div>',
+				/**
+				 * Filters the email typo suggestion message.
+				 *
+				 * @since 4.1.5
+				 *
+				 * @param string $text Text to display.
+				 */
+				'suggestedElementTemplate'       => '<div class="fc-mailcheck-suggestion" data-mailcheck-suggestion>' . sprintf( apply_filters( 'fc_mailcheck_suggestion_message', 
+					/* translators: %s: html for the email address typo correction suggestion link */
+					__( 'Did you mean %s?', 'fluid-checkout' ) ), '<a class="mailcheck-suggestion" href="#apply-suggestion" role="button" aria-label="'.esc_attr( __( 'Change email address to: {suggestion-value}', 'fluid-checkout' ) ).'" data-mailcheck-apply data-suggestion-value="{suggestion-value}">{suggestion}</a>' ) . '</div>',
 			),
 			'validationMessages'                 => array(
 				'required'                       => __( 'This is a required field.', 'fluid-checkout' ),
 				'email'                          => __( 'This is not a valid email address.', 'fluid-checkout' ),
-				'confirmation'                   => __( 'This does not match the related field value.', 'fluid-checkout' ),
+				'confirmation'                   => __( 'This field does not match the related field value.', 'fluid-checkout' ),
+			),
+		) );
+
+		// Add validation settings
+		/**
+		 * Filters the Brazilian CPF and CNPJ validation settings passed to the frontend script.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param array $settings Settings to output.
+		 */
+		$settings[ 'checkoutValidationBrazilianDocuments' ] = apply_filters( 'fc_checkout_validation_brazilian_documents_script_settings', array(
+			'validateCPF'         => 'yes',
+			'validateCNPJ'        => 'yes',
+			'validationMessages'  => array(
+				'cpf_invalid'          => __( 'The CPF number "{cpf_number}" is invalid.', 'fluid-checkout' ),
+				'cnpj_invalid'         => __( 'The CNPJ number "{cnpj_number}" is invalid.', 'fluid-checkout' ),
 			),
 		) );
 
@@ -109,19 +244,81 @@ class FluidCheckout_Validation extends FluidCheckout {
 
 
 	/**
+	 * Check whether the Mailcheck email typo suggestions feature is enabled.
+	 */
+	public function is_email_typo_suggestions_enabled() {
+		/**
+		 * Filters whether email typo suggestions are enabled at checkout.
+		 *
+		 * @since 3.1.5
+		 *
+		 * @param bool $enabled Whether the feature is enabled. Default true.
+		 */
+		return true === apply_filters( 'fc_enable_checkout_email_mailcheck', true );
+	}
+
+
+
+	/**
+	 * Checks whether a phone number is valid.
+	 *
+	 * @param   string  $phone_number  The phone number to validate.
+	 * @param   string  $field_key     The field key.
+	 * @param   array   $field_args    The field args.
+	 *
+	 * @return  boolean                 Whether the phone number is valid.
+	 */
+	public function is_valid_phone_number( $phone_number, $field_key = null, $field_args = null ) {
+		$is_valid = WC_Validation::is_phone( $phone_number );
+		/**
+		 * Filters whether a checkout phone number passes validation.
+		 *
+		 * @since 2.0.4
+		 *
+		 * @param bool   $is_valid     Is valid.
+		 * @param string $phone_number Phone number to validate.
+		 * @param string $field_key    Checkout field key.
+		 * @param array  $field_args   Checkout field arguments.
+		 */
+		return apply_filters( 'fc_checkout_is_valid_phone_number', $is_valid, $phone_number, $field_key, $field_args );
+	}
+
+
+
+	/**
 	 * Change email fields to include custom attribute for Mailcheck selector.
 	 *
 	 * @param   array  $field_args  Contains checkout field arguments.
 	 */
-	public function change_checkout_email_field_args( $field_args ) {
+	public function maybe_enable_mailcheck_on_email_field_args( $field_args ) {
+		// Bail if feature is not enabled
+		if ( ! $this->is_email_typo_suggestions_enabled() ) { return $field_args; }
+
+		// Define custom attributes to enable the Mailcheck feature on email fields
 		$email_field_custom_attributes = array( 'data-mailcheck' => 1 );
 
+		// Get list of email fields to apply the custom attributes
+		/**
+		 * Filters the field keys that receive email typo suggestions.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param array $value Value to filter.
+		 */
 		$checkout_email_fields = apply_filters( 'fc_checkout_email_fields_for_mailcheck', array( 'billing_email' ) );
+
+		// Apply custom attributes to each email field
 		foreach( $field_args as $field => $values ) {
-			if ( in_array( $field, $checkout_email_fields ) ) {
-				if ( ! array_key_exists( 'custom_attributes', $field_args[ $field ] ) ) { $field_args[ $field ][ 'custom_attributes' ] = array(); }
-				$field_args[ $field ][ 'custom_attributes' ] = array_merge( $field_args[ $field ][ 'custom_attributes' ] ?: array(), $email_field_custom_attributes );
+			// Bail if field is not an email field
+			if ( ! in_array( $field, $checkout_email_fields ) ) { continue; }
+
+			// Maybe create array of custom attributes for the field
+			if ( ! array_key_exists( 'custom_attributes', $field_args[ $field ] ) ) {
+				$field_args[ $field ][ 'custom_attributes' ] = array();
 			}
+
+			// Add custom attributes to the field
+			$field_args[ $field ][ 'custom_attributes' ] = array_merge( $field_args[ $field ][ 'custom_attributes' ] ?: array(), $email_field_custom_attributes );
 		}
 
 		return $field_args;
@@ -161,7 +358,7 @@ class FluidCheckout_Validation extends FluidCheckout {
 		}
 
 		// Validate phone fields
-		if ( $field_valid && in_array( 'phone', $format, true ) && '' !== $value && ! WC_Validation::is_phone( $value ) ) {
+		if ( $field_valid && in_array( 'phone', $format, true ) && '' !== $value && ! $this->is_valid_phone_number( $value, $key, $args ) ) {
 			$field_valid = false;
 			$args['class'] = array_merge( $args['class'], array( 'woocommerce-invalid', 'woocommerce-invalid-phone' ) );
 		}
@@ -178,11 +375,6 @@ class FluidCheckout_Validation extends FluidCheckout {
 			}
 		}
 
-		// Maybe add `valid` classes
-		if ( true == $field_valid ) {
-			$args['class'] = array_merge( $args['class'], array( 'woocommerce-validated' ) );
-		}
-
 		return $args;
 	}
 
@@ -196,7 +388,21 @@ class FluidCheckout_Validation extends FluidCheckout {
 	 * @return  array           Modified checkout field args.
 	 */
 	public function add_checkout_field_validation_icon_hide_class( $args, $key, $value ) {
+		/**
+		 * Filters the no validation icon field types.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array $types List of values to filter.
+		 */
 		$no_validation_icon_field_types = apply_filters( 'fc_no_validation_icon_field_types', array( 'hidden', 'checkbox', 'radio' ) );
+		/**
+		 * Filters the no validation icon field keys.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array $value Value to filter. Default empty array.
+		 */
 		$no_validation_icon_field_keys = apply_filters( 'fc_no_validation_icon_field_keys', array() );
 
 		// Bail if field type
@@ -222,9 +428,9 @@ class FluidCheckout_Validation extends FluidCheckout {
 	 * @param   mixed   $value  Value of the field. Defaults to `null`.
 	 */
 	public function change_required_field_attributes( $field, $key, $args, $value ) {
-		
 		// Bail if field is not required
-		if ( ! array_key_exists( 'required', $args ) || $args['required'] != true ) { return $field; }
+		// Use loose comparison for `required` attribute to allow type casting as some plugins use `1` instead of `true` to set fields as required.
+		if ( ! array_key_exists( 'required', $args ) || true != $args['required'] ) { return $field; }
 		
 		// Add `aria-label` to required field labels
 		$field = str_replace( '<abbr class="required"', '<abbr class="required" aria-label="' . __( '(Required)', 'fluid-checkout' ) . '" ', $field );
@@ -240,7 +446,7 @@ class FluidCheckout_Validation extends FluidCheckout {
 				break;
 			case 'state':
 				/* Get country this state field is representing */
-				$for_country = isset( $args['country'] ) ? $args['country'] : WC()->checkout->get_value( 'billing_state' === $key ? 'billing_country' : 'shipping_country' );
+				$for_country = isset( $args['country'] ) ? $args['country'] : WC()->checkout()->get_value( 'billing_state' === $key ? 'billing_country' : 'shipping_country' );
 				$states      = WC()->countries->get_states( $for_country );
 				if ( ! is_null( $for_country ) && is_array( $states ) ) {
 					$search_str = '<select';
@@ -272,8 +478,9 @@ class FluidCheckout_Validation extends FluidCheckout {
 				break;
 		}
 
+		// Maybe add required attribute for accessibility
 		if ( ! empty( $search_str ) ) {
-			$field = str_replace( $search_str, $search_str . ' required aria-required="true" ', $field );
+			$field = str_replace( $search_str, $search_str . ' aria-required="true" ', $field );
 		}
 
 		return $field;
